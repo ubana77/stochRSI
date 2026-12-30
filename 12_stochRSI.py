@@ -7,6 +7,46 @@ import yfinance as yf
 from tqdm import tqdm
 
 warnings.filterwarnings("ignore")
+# ============================================================
+# ⚙️ TELEGRAM AYARLARI (GitHub Secrets'tan okunur)
+# ============================================================
+TELEGRAM_BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
+TELEGRAM_CHAT_ID   = os.environ["TELEGRAM_CHAT_ID"]
+# ============================================================
+
+telegram_session = requests.Session()
+
+
+# ---------------------- TELEGRAM ----------------------
+def send_telegram_message(text, parse_mode="HTML"):
+    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
+    payload = {
+        "chat_id": TELEGRAM_CHAT_ID,
+        "text": text,
+        "parse_mode": parse_mode,
+        "disable_web_page_preview": True,
+    }
+    try:
+        r = telegram_session.post(url, data=payload, timeout=30)
+        if not r.ok:
+            print(f"⚠️ Telegram yanıtı: {r.status_code} - {r.text[:200]}")
+        return r.ok
+    except Exception as e:
+        print(f"⚠️ Telegram mesaj hatası: {e}")
+        return False
+
+
+def send_telegram_document(file_path, caption=""):
+    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendDocument"
+    try:
+        with open(file_path, "rb") as f:
+            files = {"document": f}
+            data = {"chat_id": TELEGRAM_CHAT_ID, "caption": caption, "parse_mode": "HTML"}
+            r = telegram_session.post(url, files=files, data=data, timeout=120)
+        return r.ok
+    except Exception as e:
+        print(f"⚠️ Telegram dosya hatası: {e}")
+        return False
 
 HISSELER = [
     "A1CAP", "A1YEN", "ACSEL", "ADEL", "ADESE", "ADGYO", "AEFES", "AFYON", "AGESA", "AGHOL",

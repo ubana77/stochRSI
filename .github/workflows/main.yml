@@ -1,4 +1,4 @@
-name: StochRSI
+name: 12_StochRSI
 
 on:
   workflow_dispatch:

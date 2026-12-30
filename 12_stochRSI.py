@@ -1,8 +1,10 @@
+import os
 from datetime import datetime
 import warnings
 
 import pandas as pd
 import pandas_ta as ta
+import requests
 import yfinance as yf
 from tqdm import tqdm
 

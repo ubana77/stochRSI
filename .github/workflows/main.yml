@@ -28,12 +28,12 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python bist_scan.py
+        run: python 12_stochRSI.py
 
       - name: Excel dosyasini sakla
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: BIST-Tarama-Sonuclari
+          name: StochRSI_Sonuclari
           path: "*.xlsx"
           retention-days: 30

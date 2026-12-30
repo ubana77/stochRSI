@@ -14,10 +14,10 @@ jobs:
       - name: Kodu indir
         uses: actions/checkout@v4
 
-      - name: Python 3.11 kur
+      - name: Python 3.12 kur
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Gerekli kutuphaneleri kur
         run: |

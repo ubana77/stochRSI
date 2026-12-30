@@ -12,8 +12,8 @@ warnings.filterwarnings("ignore")
 # ============================================================
 # ⚙️ TELEGRAM AYARLARI (GitHub Secrets'tan okunur)
 # ============================================================
-TELEGRAM_BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
-TELEGRAM_CHAT_ID   = os.environ["TELEGRAM_CHAT_ID"]
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_CHAT_ID   = os.environ.get("TELEGRAM_CHAT_ID", "")
 # ============================================================
 
 telegram_session = requests.Session()
@@ -45,6 +45,8 @@ def send_telegram_document(file_path, caption=""):
             files = {"document": f}
             data = {"chat_id": TELEGRAM_CHAT_ID, "caption": caption, "parse_mode": "HTML"}
             r = telegram_session.post(url, files=files, data=data, timeout=120)
+        if not r.ok:
+            print(f"⚠️ Telegram dosya yanıtı: {r.status_code} - {r.text[:200]}")
         return r.ok
     except Exception as e:
         print(f"⚠️ Telegram dosya hatası: {e}")
@@ -261,7 +263,18 @@ def scan_stoch_rsi():
             worksheet.set_column(0, 0, 12, body_format)
             worksheet.set_column(5, 5, 34, body_format)
 
-    print(f"\nTarama tamamlandı. Rapor kaydedildi: {output_file}")
+    if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
+        raise RuntimeError(
+            "Telegram gönderimi için TELEGRAM_BOT_TOKEN ve TELEGRAM_CHAT_ID "
+            "GitHub Actions secrets olarak ayarlanmalı."
+        )
+    if not send_telegram_document(
+        output_file,
+        caption=f"StochRSI taraması tamamlandı. Sinyalli hisse sayısı: {len(all_status_results)}",
+    ):
+        raise RuntimeError("StochRSI Excel raporu Telegram'a gönderilemedi.")
+
+    print(f"\nTarama tamamlandı. Rapor kaydedildi ve Telegram'a gönderildi: {output_file}")
     print(f"K'nın 0'ı yukarı kestiği hisseler: {len(k_cross_zero_results)}")
     print(f"K'nın D'yi yukarı kestiği hisseler: {len(k_cross_d_results)}")
     print(f"K'nın 20'yi yukarı kestiği hisseler: {len(k_cross_20_results)}")
